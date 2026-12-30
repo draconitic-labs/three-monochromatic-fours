@@ -6,6 +6,8 @@ Every red-blue edge coloring of the complete graph on 22 vertices contains three
 
 This is an unrefereed computer-assisted result. Lean checks the construction for the lower bound. The upper bound uses an exhaustive graph calculation in C++20 and Python. It does not require the two-copy result.
 
+For many copies the threshold is known. Burr, Erdős and Spencer proved that $4m+8$ vertices give $m$ disjoint copies once $m$ is large enough, and that this is best possible. See the introduction of [Balogh, Freschi and Treglown](https://arxiv.org/abs/2502.13876). At $m=3$ that expression is 20, so three copies are still below the range where it holds.
+
 ## The computation
 
 Two disjoint monochromatic fours leave a 14-vertex core. In a counterexample, neither four can form a disjoint pair of fours together with the core. Only 17 of the 130,816 possible cores admit an attachment of a red four satisfying that restriction. After one reduction by deletion, the two attachments can be paired in 4,504 ways for the same color and 528 ways for opposite colors.
