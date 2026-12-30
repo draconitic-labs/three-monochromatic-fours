@@ -1,0 +1,18 @@
+name: Check the proofs
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Let the sandbox start
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Build, then replay every proof and refuse any extra axiom
+        uses: leanprover/lean-action@v1
+        with:
+          lake-check: "true"
+          use-github-cache: false
+      - name: The axioms behind each theorem
+        run: lake env lean Audit.lean
