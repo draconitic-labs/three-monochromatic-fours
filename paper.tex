@@ -1,0 +1,112 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[margin=1in,top=.94in,bottom=.95in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,fancyhdr,xcolor}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{163A52}
+\definecolor{ocean}{HTML}{09685F}
+\definecolor{tint}{HTML}{EBF6F4}
+\hypersetup{colorlinks=true,linkcolor=ocean,citecolor=ocean,urlcolor=ocean,
+ pdftitle={Three disjoint monochromatic fours},pdfauthor={Draconitic Labs}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}DRACONITIC LABS}
+\fancyhead[R]{\small\sffamily\color{ink}Ramsey packings}
+\fancyfoot[C]{\small\sffamily\color{ink}\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt plus 1pt}
+\setlength{\abovedisplayskip}{6pt plus 1pt}\setlength{\belowdisplayskip}{6pt plus 1pt}
+\newcommand{\sect}[1]{\par\vspace{4pt}{\large\sffamily\bfseries\color{ink}#1}\par}
+\newcommand{\tagline}[1]{{\sffamily\bfseries\color{ocean}#1}}
+\newcommand{\VR}{\mathrm{VR}}
+\newcommand{\K}{K_4}
+\definecolor{rededge}{HTML}{B33826}
+\definecolor{blueedge}{HTML}{2268B7}
+\begin{document}
+{\LARGE\sffamily\bfseries\color{ink} Three disjoint monochromatic fours\par}
+{\sffamily Draconitic Labs \hfill 30 December 2026\par}
+\medskip
+Color each edge of $K_n$ red or blue. Call a four-element vertex set a \emph{four} if its six edges have one color. Write $\VR_r(\K)$ for the least $n$ that always forces $r$ pairwise vertex-disjoint fours. Different fours may have different colors.
+
+\tagline{Theorem.} $\VR_3(\K)=22$.
+
+The obstruction at 21 comes from the Paley graph on 17 vertices. For the upper bound, two applications of the usual Ramsey bound leave 14 vertices. Among the 130,816 possible graphs on those vertices, only 17 allow even the first four to be attached in the required way. In each remaining case we can choose three pairs of vertices before we know the colors of the edges between the two fours.
+
+\sect{Why 21 can fail}
+On $\mathbb Z/17\mathbb Z$ color a pair red if its difference belongs to
+\[
+ Q=\{\pm 1,\pm 2,\pm 4,\pm 8\},
+\]
+the nonzero squares. Multiplication by 3 exchanges the colors. Any red edge can be carried to $\{0,1\}$ by translation and multiplication by a square. Its common red neighbors are $2,9,16$, whose mutual edges are blue. Hence neither color gives a four.
+
+Replace 0 by five vertices, each retaining its edges to the other 16. Color the ten internal edges arbitrarily. Any four needs at least two of the five copies, since otherwise projection to the old coloring preserves all six edges on four distinct vertices. Three disjoint fours would need six copies.
+
+More generally, $2r-1$ copies give $\VR_r(\K)\ge 16+2r$ for $r\ge1$. This extends the three-copy construction in [1]. A Lean proof of the lower bound appears in \texttt{Packing.lean}.
+
+\sect{What a counterexample at 22 would imply}
+Recall $R(3,4)\le9$. To avoid a red triangle and a blue four on nine vertices, every vertex would have at most three red neighbors and at most five blue neighbors, the latter by $R(3,3)\le6$. Red degree three at every vertex is impossible by parity. In $K_{18}$ some vertex has nine neighbors in one color, giving $R(4,4)\le18$.
+
+In $K_{22}$ take a four $A$, then a four $B$ among the remaining 18 vertices. Swap colors so $A$ is red. Put $U=V\setminus(A\cup B)$. If a packing of three is impossible, then
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\item $U$ contains no four, and
+\item neither $U\cup A$ nor $U\cup B$ contains two disjoint fours, since the other four would complete the packing.
+\end{itemize}
+\newpage
+\sect{Attaching one red four to a labeled core}
+Use the graph of red edges. McKay's catalogue [2] lists all 130,816 graphs $U$ on 14 vertices without a clique or independent set of order four, up to isomorphism. We also regenerated this list with \texttt{geng} [3]. Both red and blue degrees are at most eight by $R(3,4)\le9$, so red degrees lie between five and eight. Generate $K_4$-free graphs in this range and reject any partial graph with three mutually nonadjacent nonneighbors of its newest vertex. This excludes precisely the new independent fours. After canonical labeling and sorting the files agree byte for byte.
+
+Keep the labels of $U$ fixed. Each vertex $i$ of $A$ has a red neighborhood $X_i\subseteq U$. For a nonempty $S\subseteq A$, the following table gives all possible $T\subseteq U$ with $S\cup T$ a four. Write $X_S=\bigcap_{i\in S} X_i$.
+\begin{center}
+\begin{tabular}{cl}
+\toprule
+$|S|$ & Possible $T$ \\ \midrule
+1 & Red triangles in $X_i$ or blue triangles in $U\setminus X_i$, for $S=\{i\}$\\
+2 & Red edges inside $X_S$\\
+3 & Singletons in $X_S$\\
+4 & The empty set\\
+\bottomrule
+\end{tabular}
+\end{center}
+For disjoint $S,S'$ we must forbid a disjoint choice of $T,T'$. The only size pairs to test are $(1,1),(1,2),(1,3),(2,2)$. Conversely these tests suffice, since every four meets $A$.
+
+\tagline{Enumeration.} Encode a neighborhood by the sum of $2^u$ over its vertices $u=0,\ldots,13$. For a mask $x$ let $F(x)$ denote the first row of the table. In each multiset of four masks choose $x$ least with $F(x)\ne\varnothing$. Fix any $T\in F(x)$. Every remaining mask $y$ must have all members of $F(y)$ meeting $T$, by the $(1,1)$ test. This shortens the list before enforcing the full test against $F(x)$. If all four families are empty, start with the least mask and keep only empty families. In either case enumerate the other masks in nondecreasing order, including repetitions. Test each size pair as soon as its masks are present.
+
+\texttt{extend.cpp} gives 16,646 multisets on just 17 cores. On core 73348 (zero-based catalogue order), 16,384 of them contain $441,630,3087$ together. Retain just those three vertices for the entire group. A packing using them still works after the omitted vertex is restored. There are now 263 choices across the 17 cores.
+\begin{center}
+\begin{tabular}{lrrrrr}
+\toprule
+Choices per core & 8 & 11 & 24 & 79 & Total \\ \midrule
+Number of cores & 6 & 8 & 2 & 1 & 17\\
+Unordered pairs with repetition & 216 & 528 & 600 & 3160 & 4504\\
+\bottomrule
+\end{tabular}
+\end{center}
+\newpage
+\sect{Two attachments and three disjoint pairs}
+If $B$ is red, choose an unordered pair of attachments to the same labeled core. These are the 4,504 cases counted on the previous page.
+
+If $B$ is blue, read its attachment as red on the complementary core. Under isomorphism, the multiset of vertex degrees paired with sorted neighbor degrees is invariant. Comparing these multisets leaves just two pairs of cores up to exchanging $A,B$ and swapping colors. Their indices are $(24981,106367)$ and $(59574,72799)$. For each pair \texttt{finish.py} checks an explicit isomorphism to the complement. One is enough. Any other identification acts by permuting the full list of attachments on a labeled core before the deletion step. Each pair contributes $24\cdot11$ cases.
+
+\tagline{A certificate for each case.} Choose three disjoint pairs of outside vertices from $A\cup B$. For each pair $i,j$ reserve an edge in $U$ for \emph{each possible color} of $ij$. A red reservation must be red inside $X_i\cap X_j$. A blue one must be blue inside $U\setminus(X_i\cup X_j)$. Within one side the color is fixed. Across sides reserve both. Require all reserved edges to be vertex-disjoint, even the alternatives.
+
+For example, pair two copies of the shortened attachment on core 73348 by equal masks. The six edges below use twelve different core vertices.
+\begin{center}
+\begin{tabular}{crrr}
+\toprule
+Common mask & 441 & 630 & 3087\\ \midrule
+\textcolor{rededge}{Red reservation} & $0,4$ & $1,5$ & $2,3$\\
+\textcolor{blueedge}{Blue reservation} & $6,9$ & $7,8$ & $12,13$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The program tries triples of disjoint outside pairs and chooses one edge from each required list by backtracking. It succeeds in all 5,032 cases. The search uses one cross pair in 4,893 cases and two in 136 cases. Only three of its certificates use three cross pairs. Now expose those cross edges. Each outside pair together with the reservation for its actual color gives a four, and the three fours are disjoint. This contradicts the assumed counterexample. \hfill$\square$
+
+\sect{Sources and verification}
+{\small
+[1] \href{https://doi.org/10.5281/zenodo.21647654}{\emph{Two vertex-disjoint monochromatic $K_4$s in $K_{20}$}}, companion release published by Ian Pitchford. The upper bound here does not assume its result.
+
+[2] B.\ D.\ McKay, \href{https://users.cecs.anu.edu.au/~bdm/data/ramsey.html}{\emph{Ramsey graphs}}, file \texttt{r44\_14.g6.gz}.
+
+[3] B.\ D.\ McKay and A.\ Piperno, \href{https://doi.org/10.1016/j.jsc.2013.09.003}{\emph{Practical Graph Isomorphism, II}}, J.\ Symbolic Computation 60 (2014), 94--112. The regeneration uses nauty 2.9.3.
+
+\href{https://github.com/draconitic-labs/three-monochromatic-fours}{Source code and replication commands}. Lean covers the lower bound. The upper bound is a finite computation in C++ and Python.}
+\end{document}

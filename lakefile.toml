@@ -1,0 +1,10 @@
+name = "packing_fours"
+defaultTargets = ["Packing"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "Packing"

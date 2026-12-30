@@ -1,0 +1,6 @@
+.lake/
+__pycache__/
+.ruf*
+extend
+*.g6
+*.g6.gz
